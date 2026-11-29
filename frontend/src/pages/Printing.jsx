@@ -28,11 +28,14 @@ const Printing = () => {
                 🖨️
             </motion.div>
 
-            <div className="glass-intense px-16 py-12 rounded-[3rem] text-center shadow-2xl border border-white/60">
+            <div className="glass-intense px-16 py-12 rounded-[3rem] text-center shadow-2xl border border-white/60 max-w-2xl">
                 <h2 className="text-6xl font-bold text-polaris-text mb-6 tracking-tight">Printing...</h2>
-                <p className="text-2xl text-polaris-muted font-light">Please collect your photo below in the tray .</p>
+                <p className="text-2xl text-polaris-muted font-light leading-relaxed">
+                    Please wait 2 minutes for your photos to print<br />
+                    and collect them in the tray below.
+                </p>
 
-                <div className="mt-12 w-96 h-4 bg-polaris-card/50 rounded-full overflow-hidden backdrop-blur-sm border border-white/30">
+                <div className="mt-12 mx-auto w-96 h-4 bg-polaris-card/50 rounded-full overflow-hidden backdrop-blur-sm border border-white/30">
                     <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: "100%" }}
