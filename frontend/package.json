@@ -35,6 +35,13 @@
     "win": {
       "target": "nsis",
       "icon": "public/favicon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Polaris"
     }
   },
   "dependencies": {

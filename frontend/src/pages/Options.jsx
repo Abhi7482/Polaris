@@ -7,50 +7,56 @@ import { useSession } from '../context/SessionContext';
 
 // --- MICRO-INTERACTION HELPERS ---
 
-const TiltButton = ({ isSelected, onClick, title, subtitle, color }) => {
+const FilterButton = ({ isSelected, onClick, label, sublabel, swatch }) => {
     const x = useMotionValue(0);
     const y = useMotionValue(0);
-    const rotateX = useTransform(y, [-50, 50], [5, -5]);
-    const rotateY = useTransform(x, [-50, 50], [-5, 5]);
+    const rotateX = useTransform(y, [-50, 50], [4, -4]);
+    const rotateY = useTransform(x, [-50, 50], [-4, 4]);
 
     const handleMouseMove = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         x.set(e.clientX - rect.left - rect.width / 2);
         y.set(e.clientY - rect.top - rect.height / 2);
     };
-
-    const handleMouseLeave = () => {
-        x.set(0);
-        y.set(0);
-    };
+    const handleMouseLeave = () => { x.set(0); y.set(0); };
 
     return (
         <motion.button
             onClick={onClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            whileTap={{ scale: 0.98 }}
+            whileTap={{ scale: 0.97 }}
             style={{ rotateX, rotateY, perspective: 1000 }}
+            animate={{ scale: isSelected ? 1.03 : 1 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={`
-                relative w-full h-24 min-h-[48px] rounded-2xl border transition-all duration-700 ease-[var(--ease-editorial)]
-                flex flex-col items-center justify-center overflow-hidden group btn-magnetic frame-card-touch
+                relative w-full rounded-2xl border-2 transition-all duration-500 overflow-hidden
+                flex flex-col items-center justify-center gap-2.5 py-5 px-3 min-h-[104px] frame-card-touch
                 ${isSelected
-                    ? 'border-[#5B4A3E] bg-[#5B4A3E] text-[#F6F2EB] shadow-2xl scale-[1.02]'
-                    : 'border-[#E8DED4] bg-white/30 text-[#5B4A3E] hover:bg-white/60'}
+                    ? 'border-[#5B4A3E] bg-[#5B4A3E] text-white shadow-[0_12px_40px_rgba(91,74,62,0.3)]'
+                    : 'border-[#E8DED4] bg-white/40 text-[#5B4A3E] hover:border-[#5B4A3E]/40 hover:bg-white/70'}
             `}
         >
-            <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/10 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+            {/* Visual Swatch */}
+            {swatch}
 
-            <span className="relative z-10 text-xl font-light tracking-wide">{title}</span>
-            <span className={`relative z-10 text-xs font-medium uppercase tracking-[0.2em] mt-1 opacity-90 transition-colors ${isSelected ? 'text-[#CBBFAF]' : 'text-[#8A8077]'}`}>
-                {subtitle}
-            </span>
+            {/* Label */}
+            <div className="text-center">
+                <div className={`text-base font-semibold tracking-wide ${isSelected ? 'text-white' : 'text-[#5B4A3E]'}`}>{label}</div>
+                <div className={`text-[11px] font-medium mt-0.5 ${isSelected ? 'text-white/70' : 'text-[#8A8077]'}`}>{sublabel}</div>
+            </div>
 
+            {/* Selected check */}
             {isSelected && (
                 <motion.div
-                    layoutId="active-dot"
-                    className="absolute top-3 right-3 w-1.5 h-1.5 rounded-full bg-[#CBBFAF] shadow-[0_0_8px_currentColor]"
-                />
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="absolute top-2.5 right-2.5 w-5 h-5 bg-white/25 rounded-full flex items-center justify-center"
+                >
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M2 6l3 3 5-5"/>
+                    </svg>
+                </motion.div>
             )}
         </motion.button>
     );
@@ -112,22 +118,34 @@ const Options = () => {
                         </div>
                     </div>
 
-                    <div className="glass-optical rounded-3xl p-8 space-y-8 chromatic-edge backdrop-blur-3xl">
+                    <div className="glass-optical rounded-3xl p-7 space-y-6 chromatic-edge backdrop-blur-3xl">
                         <div className="space-y-4">
-                            <div className="flex justify-between items-end mb-2">
-                                <label className="type-label text-[#5B4A3E]">Grading</label>
+                            <div className="flex justify-between items-center mb-1">
+                                <label className="text-xs font-bold uppercase tracking-[0.2em] text-[#5B4A3E]">1. Photo Style</label>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
-                                <TiltButton
-                                    title="Vibrant"
-                                    subtitle="(Color)"
+                                <FilterButton
+                                    label="Color"
+                                    sublabel="Full Vibrant Color"
+                                    swatch={
+                                        <div
+                                            className="w-7 h-7 rounded-full shadow-inner ring-2 ring-white/50"
+                                            style={{ background: 'conic-gradient(from 45deg, #E07A5F, #F2CC8F, #81B29A, #5B8FB9, #E07A5F)' }}
+                                        />
+                                    }
                                     isSelected={options.filter === 'color'}
                                     onClick={() => handleOptionSelect('filter', 'color')}
                                 />
-                                <TiltButton
-                                    title="Classic"
-                                    subtitle="(Black & White)"
+                                <FilterButton
+                                    label="B & W"
+                                    sublabel="Black & White"
+                                    swatch={
+                                        <div
+                                            className="w-7 h-7 rounded-full shadow-inner ring-2 ring-white/50"
+                                            style={{ background: 'linear-gradient(135deg, #1a1a1a 50%, #f5f5f5 50%)' }}
+                                        />
+                                    }
                                     isSelected={options.filter === 'bw'}
                                     onClick={() => handleOptionSelect('filter', 'bw')}
                                 />
@@ -136,10 +154,12 @@ const Options = () => {
 
                         <div className="w-full h-px bg-gradient-to-r from-transparent via-[#8A8077]/20 to-transparent" />
 
-                        <p className="text-center text-[#8A8077] text-xs font-light leading-relaxed opacity-80">
-                            Select a visual profile to enhance the mood.<br />
-                            Applied in real-time.
-                        </p>
+                        <div className="flex items-center justify-center gap-2.5 text-[#5B4A3E] bg-[#5B4A3E]/5 rounded-xl py-2.5 px-3">
+                            <span className="text-sm">👉</span>
+                            <p className="text-xs font-medium leading-snug">
+                                <span className="font-bold">2. Tap any frame</span> on the right to select it
+                            </p>
+                        </div>
                     </div>
 
                     <div className="mt-12">

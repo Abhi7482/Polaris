@@ -4,46 +4,35 @@ import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-mo
 // --- HARDCODED FRAME CONFIG ---
 const templates = {
     color: [
-        { id: 'Doodle Black', name: 'Doodle Black', desc: 'Gold Doodles', hex: '#1a1a1a' },
-        { id: 'Doodle Pink', name: 'Doodle Pink', desc: 'Pink Vibes', hex: '#C2185B' },
-        { id: 'Classic Black', name: 'Classic Black', desc: 'Minimal Dark', hex: '#1a1a1a' },
-        { id: 'Doodle Teal', name: 'Doodle Teal', desc: 'Teal Coral', hex: '#00695C' },
-        { id: 'Doodle Blue', name: 'Doodle Blue', desc: 'Royal Blue', hex: '#1565C0' },
-        { id: 'Film Strip', name: 'Film Strip', desc: 'Kodak Vibes', hex: '#3E2723' },
-        { id: 'Christmas', name: 'Christmas', desc: 'Holiday Special', hex: '#B71C1C' },
+        { id: 'Classic Black',   name: 'Classic Black',   desc: 'Minimal Dark',    hex: '#1a1a1a' },
+        { id: 'Film Strip',      name: 'Film Strip',      desc: 'Kodak Vibes',     hex: '#3E2723' },
+        { id: 'Black Polka',     name: 'Black Polka',     desc: 'Polka Dots',      hex: '#1a1a1a' },
+        { id: 'Leopard Cherry',  name: 'Leopard Cherry',  desc: 'Wild & Bold',     hex: '#8B1A1A' },
+        { id: 'Pink Gingham',    name: 'Pink Gingham',    desc: 'Sweet Checks',    hex: '#E91E8C' },
+        { id: 'Wild Zebra',      name: 'Wild Zebra',      desc: 'Animal Print',    hex: '#2C2C2C' },
+        { id: 'White Polka',     name: 'White Polka',     desc: 'Hearts & Dots',   hex: '#888888' },
+        { id: 'Holiday Cheer',   name: 'Holiday Cheer',   desc: 'Holiday Special', hex: '#B71C1C' },
     ],
     bw: [
-        { id: 'Doodle Black', name: 'Doodle Black', desc: 'Gold Doodles', hex: '#1a1a1a' },
-        { id: 'Doodle Pink', name: 'Doodle Pink', desc: 'Pink Vibes', hex: '#C2185B' },
-        { id: 'Classic Black', name: 'Classic Black', desc: 'Minimal Dark', hex: '#1a1a1a' },
-        { id: 'Doodle Teal', name: 'Doodle Teal', desc: 'Teal Coral', hex: '#00695C' },
-        { id: 'Doodle Blue', name: 'Doodle Blue', desc: 'Royal Blue', hex: '#1565C0' },
-        { id: 'Film Strip', name: 'Film Strip', desc: 'Kodak Vibes', hex: '#3E2723' },
-        { id: 'Christmas', name: 'Christmas', desc: 'Holiday Special', hex: '#B71C1C' },
+        { id: 'Classic Black',   name: 'Classic Black',   desc: 'Minimal Dark',    hex: '#1a1a1a' },
+        { id: 'Film Strip',      name: 'Film Strip',      desc: 'Kodak Vibes',     hex: '#3E2723' },
+        { id: 'Black Polka',     name: 'Black Polka',     desc: 'Polka Dots',      hex: '#1a1a1a' },
+        { id: 'Leopard Cherry',  name: 'Leopard Cherry',  desc: 'Wild & Bold',     hex: '#8B1A1A' },
+        { id: 'Pink Gingham',    name: 'Pink Gingham',    desc: 'Sweet Checks',    hex: '#E91E8C' },
+        { id: 'Wild Zebra',      name: 'Wild Zebra',      desc: 'Animal Print',    hex: '#2C2C2C' },
+        { id: 'White Polka',     name: 'White Polka',     desc: 'Hearts & Dots',   hex: '#888888' },
+        { id: 'Holiday Cheer',   name: 'Holiday Cheer',   desc: 'Holiday Special', hex: '#B71C1C' },
     ]
 };
 
-
-// --- SUB-COMPONENT: SWIPE INDICATOR ---
-const SwipeIndicator = () => (
-    <div className="flex items-center gap-3 opacity-80">
-        <div className="relative w-16 h-px bg-[#5B4A3E]/30 overflow-hidden">
-            <div className="absolute inset-0 bg-[#5B4A3E] animate-swipe-line" />
-        </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[#5B4A3E] animate-pulse">
-            <path d="M9 18l6-6-6-6" />
-        </svg>
-    </div>
-);
-
-// --- SUB-COMPONENT: PARALLAX FRAME CARD ---
+// --- FRAME CARD ---
+// Card sizes itself to the image — no fixed height, no dead canvas.
 const FrameCard = ({ template, isSelected, onClick, filterType }) => {
     const cardRef = useRef(null);
     const x = useMotionValue(0);
     const y = useMotionValue(0);
-
-    const rotateX = useTransform(y, [-100, 100], [2, -2]);
-    const rotateY = useTransform(x, [-100, 100], [-2, 2]);
+    const rotateX = useTransform(y, [-80, 80], [2, -2]);
+    const rotateY = useTransform(x, [-80, 80], [-2, 2]);
 
     const handleMouseMove = (e) => {
         if (!cardRef.current) return;
@@ -51,11 +40,7 @@ const FrameCard = ({ template, isSelected, onClick, filterType }) => {
         x.set(e.clientX - rect.left - rect.width / 2);
         y.set(e.clientY - rect.top - rect.height / 2);
     };
-
-    const handleMouseLeave = () => {
-        x.set(0);
-        y.set(0);
-    };
+    const handleMouseLeave = () => { x.set(0); y.set(0); };
 
     return (
         <motion.div
@@ -63,127 +48,272 @@ const FrameCard = ({ template, isSelected, onClick, filterType }) => {
             onClick={onClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            whileTap={{ scale: 0.98 }}
-            style={{ rotateX, rotateY, perspective: 1200 }}
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            whileTap={{ scale: 0.97 }}
+            style={{ rotateX, rotateY, perspective: 1000 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{
                 opacity: 1,
-                scale: isSelected ? 1.03 : 1,
                 y: 0,
-                boxShadow: isSelected
-                    ? '0 25px 50px -12px rgba(91,74,62,0.15)'
-                    : '0 8px 20px -5px rgba(0,0,0,0.05)'
+                scale: isSelected ? 1.03 : 1,
             }}
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative h-[85%] flex-shrink-0 snap-center flex flex-col items-center justify-center cursor-pointer group z-10 frame-card-touch"
+            whileHover={{ scale: isSelected ? 1.03 : 1.02 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex-shrink-0 snap-start flex flex-col items-center cursor-pointer group z-10"
         >
-            {isSelected && (
-                <motion.div
-                    layoutId="halo-glow"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1.1 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(91,74,62,0.05)_0%,transparent_60%)] blur-[40px] rounded-xl -z-10"
-                />
-            )}
+            {/* Selected glow ring around the image */}
+            <AnimatePresence>
+                {isSelected && (
+                    <motion.div
+                        layoutId="selection-ring"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="absolute inset-0 rounded-xl pointer-events-none z-30"
+                        style={{
+                            boxShadow: '0 0 0 3px #5B4A3E, 0 0 24px 4px rgba(91,74,62,0.25)',
+                            borderRadius: '10px',
+                        }}
+                    />
+                )}
+            </AnimatePresence>
 
-            <div
-                className={`
-                    relative h-full w-auto rounded-lg transition-all duration-700 p-3 z-20
-                    ${isSelected
-                        ? 'bg-white/80 shadow-[0_30px_60px_-15px_rgba(91,74,62,0.2)] backdrop-blur-xl'
-                        : 'bg-transparent hover:bg-white/40'}
-                `}
-            >
+            {/* Image — drives the card height naturally */}
+            <div className={`
+                relative rounded-lg p-2 transition-all duration-500
+                ${isSelected ? 'bg-white/70 backdrop-blur-md shadow-[0_20px_50px_-10px_rgba(91,74,62,0.22)]' : 'bg-transparent'}
+            `}>
                 <img
                     src={`/frames/${filterType}/${template.id}.png`}
                     alt={template.name}
-                    className="h-full w-auto object-contain rounded-[2px] shadow-sm z-20 relative"
+                    className="h-[48vh] w-auto object-contain rounded-sm block"
                     draggable="false"
                     onError={(e) => {
                         e.target.style.display = 'none';
                         e.target.parentNode.innerHTML += `
-                            <div class="h-full w-[180px] bg-[#E8DED4] flex items-center justify-center border border-[#5B4A3E]/10">
-                                <span class="text-[#5B4A3E]/30 -rotate-90 font-serif italic text-2xl">Preview</span>
+                            <div style="height:48vh;width:140px" class="bg-[#E8DED4] flex items-center justify-center border border-[#5B4A3E]/10 rounded">
+                                <span class="text-[#5B4A3E]/30 -rotate-90 font-serif italic text-xl">Preview</span>
                             </div>`;
                     }}
                 />
-
-                <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none rounded-lg z-30 mix-blend-overlay" />
-
+                {/* Hover sheen */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-lg" />
+                {/* Selected sweep */}
                 {isSelected && (
-                    <div className="absolute inset-0 rounded-lg pointer-events-none z-25 bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.4)_50%,transparent_100%)] bg-[length:300%_100%] sweep-highlight mix-blend-overlay" />
-                )}
-
-                {isSelected && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="absolute -bottom-20 left-1/2 -translate-x-1/2 z-40"
-                    >
-                        <div className="glass-optical px-6 py-2 rounded-full flex items-center gap-2 shadow-lg backdrop-blur-xl">
-                            <div className="w-1.5 h-1.5 bg-[#5B4A3E] rounded-full animate-pulse" />
-                            <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#5B4A3E]">
-                                Selected
-                            </span>
-                        </div>
-                    </motion.div>
+                    <div className="absolute inset-0 rounded-lg pointer-events-none bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.35)_50%,transparent_100%)] bg-[length:300%_100%] sweep-highlight mix-blend-overlay" />
                 )}
             </div>
 
-            <div className={`
-                mt-24 text-center transition-all duration-500 relative z-30
-                ${isSelected ? 'opacity-100 transform-none' : 'opacity-100 translate-y-2 group-hover:translate-y-0'}
-            `}>
-                <h3 className={`frame-title text-[#5B4A3E] text-lg tracking-wide transition-opacity duration-500 ${isSelected ? 'opacity-100' : 'opacity-90'}`}>{template.name}</h3>
-                <p className="frame-subtitle text-[10px] uppercase tracking-[0.15em] text-[#8A8077] mt-2">{template.desc}</p>
+            {/* Label row — flush below image, aligned across all cards */}
+            <div className="w-full text-center pt-2.5 pb-1">
+                {isSelected ? (
+                    <motion.div
+                        initial={{ opacity: 0, y: -4, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        className="inline-flex items-center gap-1.5 bg-[#5B4A3E] rounded-full px-3 py-1 mb-1.5"
+                    >
+                        <motion.div
+                            animate={{ scale: [1, 1.4, 1] }}
+                            transition={{ repeat: Infinity, duration: 1.4 }}
+                            className="w-1.5 h-1.5 bg-white rounded-full"
+                        />
+                        <span className="text-[9px] font-bold tracking-[0.2em] uppercase text-white">Selected</span>
+                    </motion.div>
+                ) : (
+                    <div className="inline-flex items-center gap-1 border border-[#5B4A3E]/20 bg-white/50 group-hover:bg-[#5B4A3E]/10 rounded-full px-3 py-1 mb-1.5 transition-colors">
+                        <span className="text-[9px] font-semibold tracking-[0.15em] uppercase text-[#5B4A3E]/70 group-hover:text-[#5B4A3E]">
+                            Tap to select
+                        </span>
+                    </div>
+                )}
+                <h3 className={`frame-title text-[#5B4A3E] text-sm tracking-wide ${isSelected ? 'font-semibold' : 'font-light opacity-80'}`}>
+                    {template.name}
+                </h3>
+                <p className="frame-subtitle text-[9px] uppercase tracking-[0.15em] text-[#8A8077] mt-0.5">{template.desc}</p>
             </div>
         </motion.div>
     );
 };
 
-// --- MAIN SELECTOR COMPONENT ---
-const TemplateSelector = ({ selected, onSelect, filterType = 'color' }) => {
-    // Directly use the hardcoded templates
-    const currentTemplates = templates[filterType] || templates.color;
+// --- SWIPE HINT BANNER ---
+const SwipeBanner = () => (
+    <div className="flex items-center justify-center gap-4">
+        {/* Animated chevron arrows */}
+        <div className="flex gap-1">
+            {[0, 1, 2].map(i => (
+                <motion.svg
+                    key={i}
+                    width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="#5B4A3E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                    animate={{ opacity: [0.15, 1, 0.15], x: [0, 4, 0] }}
+                    transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut', delay: i * 0.18 }}
+                >
+                    <path d="M9 18l6-6-6-6" />
+                </motion.svg>
+            ))}
+        </div>
 
+        {/* Main pill */}
+        <motion.div
+            animate={{ scale: [1, 1.04, 1] }}
+            transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+            className="bg-[#5B4A3E] text-white rounded-full px-7 py-3 flex items-center gap-3 shadow-[0_6px_24px_rgba(91,74,62,0.3)]"
+        >
+            {/* Hand swipe icon */}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
+                <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+                <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
+                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+            </svg>
+            <span className="text-[13px] font-bold uppercase tracking-[0.22em]">Swipe for more frames</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+        </motion.div>
+
+        {/* Animated chevron arrows */}
+        <div className="flex gap-1">
+            {[0, 1, 2].map(i => (
+                <motion.svg
+                    key={i}
+                    width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="#5B4A3E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                    animate={{ opacity: [0.15, 1, 0.15], x: [0, 4, 0] }}
+                    transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut', delay: i * 0.18 }}
+                >
+                    <path d="M9 18l6-6-6-6" />
+                </motion.svg>
+            ))}
+        </div>
+    </div>
+);
+
+// --- MAIN SELECTOR ---
+const TemplateSelector = ({ selected, onSelect, filterType = 'color' }) => {
+    const currentTemplates = templates[filterType] || templates.color;
     const [currentIndex, setCurrentIndex] = useState(0);
     const scrollRef = useRef(null);
+    const nudgeDoneRef = useRef(false);
 
+    // Scroll tracking for counter
     useEffect(() => {
         const handleScroll = () => {
             if (!scrollRef.current) return;
             const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-            const index = Math.round(scrollLeft / (clientWidth / currentTemplates.length));
-            setCurrentIndex(Math.max(0, Math.min(currentTemplates.length - 1, index)));
+            const idx = Math.round((scrollLeft / (scrollWidth - clientWidth)) * (currentTemplates.length - 1));
+            setCurrentIndex(Math.max(0, Math.min(currentTemplates.length - 1, idx)));
         };
-
         const ref = scrollRef.current;
-        ref?.addEventListener('scroll', handleScroll);
+        ref?.addEventListener('scroll', handleScroll, { passive: true });
         return () => ref?.removeEventListener('scroll', handleScroll);
     }, [currentTemplates.length]);
 
+    // Auto-nudge on mount: smoothly glide right to reveal more frames, then glide back
+    useEffect(() => {
+        if (nudgeDoneRef.current) return;
+        const ref = scrollRef.current;
+        if (!ref) return;
+
+        let rafId = null;
+        let cancelled = false;
+
+        const cancelIntro = () => {
+            cancelled = true;
+            if (rafId) cancelAnimationFrame(rafId);
+            ref.style.scrollSnapType = '';
+            nudgeDoneRef.current = true;
+        };
+
+        ref.addEventListener('pointerdown', cancelIntro, { once: true });
+        ref.addEventListener('wheel', cancelIntro, { once: true });
+
+        const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+        const animateScroll = (from, to, duration, onComplete) => {
+            const start = performance.now();
+            const step = (now) => {
+                if (cancelled) return;
+                const progress = Math.min(1, (now - start) / duration);
+                ref.scrollLeft = from + (to - from) * easeInOutCubic(progress);
+                if (progress < 1) {
+                    rafId = requestAnimationFrame(step);
+                } else if (onComplete) {
+                    onComplete();
+                }
+            };
+            rafId = requestAnimationFrame(step);
+        };
+
+        const startTimer = setTimeout(() => {
+            if (cancelled) return;
+            const maxScroll = ref.scrollWidth - ref.clientWidth;
+            const target = Math.min(340, maxScroll);
+            if (target <= 20) return;
+
+            ref.style.scrollSnapType = 'none';
+            animateScroll(0, target, 850, () => {
+                setTimeout(() => {
+                    if (cancelled) return;
+                    animateScroll(target, 0, 750, () => {
+                        ref.style.scrollSnapType = '';
+                        nudgeDoneRef.current = true;
+                    });
+                }, 300);
+            });
+        }, 650);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(startTimer);
+            if (rafId) cancelAnimationFrame(rafId);
+            ref.style.scrollSnapType = '';
+            ref.removeEventListener('pointerdown', cancelIntro);
+            ref.removeEventListener('wheel', cancelIntro);
+        };
+    }, []);
+
     const goToIndex = (index) => {
         if (!scrollRef.current) return;
-        const cardWidth = scrollRef.current.clientWidth / currentTemplates.length;
-        scrollRef.current.scrollTo({ left: index * cardWidth, behavior: 'smooth' });
+        // Scroll to the nth card using its offsetLeft
+        const cards = scrollRef.current.querySelectorAll('.snap-start');
+        if (cards[index]) {
+            scrollRef.current.scrollTo({ left: cards[index].offsetLeft - 32, behavior: 'smooth' });
+        }
     };
 
     return (
-        <div className="w-full h-full flex flex-col pl-4 lg:pl-0">
-            {/* Gallery Header Area WITHOUT Hint */}
-            <div className="flex justify-between items-end px-4 mb-4">
-                <span className="type-label">Format Gallery</span>
+        <div className="w-full h-full flex flex-col justify-center">
+            {/* Header */}
+            <div className="flex flex-wrap justify-between items-center gap-3 px-6 mb-3">
+                <div className="flex items-center gap-3">
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#5B4A3E]">2. Choose Your Frame</span>
+                    <span className="type-label text-[#5B4A3E]/40">{currentIndex + 1} / {currentTemplates.length}</span>
+                </div>
+
+                {/* Prominent Tap Guidance */}
+                <motion.div
+                    animate={{ scale: [1, 1.03, 1] }}
+                    transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+                    className="flex items-center gap-2 bg-[#5B4A3E]/10 border border-[#5B4A3E]/25 rounded-full px-4 py-1.5 shadow-sm"
+                >
+                    <span className="text-sm leading-none">👆</span>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B4A3E]">
+                        Tap any frame below to select
+                    </span>
+                </motion.div>
             </div>
 
-            {/* Scroll Container with Entry Nudge */}
-            <div
-                ref={scrollRef}
-                className="w-full flex-1 overflow-x-auto overflow-y-hidden flex items-center gap-12 lg:gap-20 snap-x snap-mandatory no-scrollbar pr-24 pb-12 pt-4 animate-nudge"
-            >
-                <AnimatePresence mode='popLayout'>
-                    {currentTemplates.map((t, index) => (
+            {/* Scroll area — sizes to content so there is no dead blank space below */}
+            <div className="w-full relative">
+                {/* Right fade — always visible to suggest more */}
+                <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-[#F6F2EB] via-[#F6F2EB]/75 to-transparent z-20 pointer-events-none" />
+
+                <div
+                    ref={scrollRef}
+                    className="w-full overflow-x-auto overflow-y-hidden flex items-start gap-5 snap-x snap-mandatory no-scrollbar pl-6 pr-32 py-6"
+                >
+                    {currentTemplates.map((t) => (
                         <FrameCard
                             key={t.id}
                             template={t}
@@ -192,13 +322,13 @@ const TemplateSelector = ({ selected, onSelect, filterType = 'color' }) => {
                             filterType={filterType}
                         />
                     ))}
-                </AnimatePresence>
-                <div className="w-12 shrink-0" />
+                </div>
             </div>
 
-            {/* Pagination & Hint Footer */}
-            <div className="flex flex-col items-center gap-6 mb-8 px-4">
-                <div className="flex justify-center items-center gap-4">
+            {/* Footer — sits snug right below the frames */}
+            <div className="flex flex-col items-center gap-3 pt-2 pb-2 px-4">
+                {/* Pagination dots */}
+                <div className="flex items-center gap-3">
                     {currentTemplates.map((_, index) => (
                         <button
                             key={index}
@@ -209,11 +339,8 @@ const TemplateSelector = ({ selected, onSelect, filterType = 'color' }) => {
                     ))}
                 </div>
 
-                {/* Swipe Hint moved to bottom */}
-                <div className="flex items-center gap-4 animate-pulse">
-                    <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#5B4A3E]/70">Swipe to Explore</span>
-                    <SwipeIndicator />
-                </div>
+                {/* Swipe banner */}
+                <SwipeBanner />
             </div>
         </div>
     );
