@@ -66,80 +66,92 @@ const CountdownTimer = () => {
 };
 
 /* ───────────────────────────────────────────────────────────────
-   REALISTIC PRINTER ANIMATION with real frame strip
+   ELEGANT PHOTO-STRIP DEVELOPING ANIMATION
+   Clean floating strip with shimmer — no ugly printer box
    ─────────────────────────────────────────────────────────────── */
-const PrinterAnimation = ({ filterType = 'color', frameId = 'Classic Black' }) => {
-    const frameSrc = `/frames/${filterType}/${frameId}.png`;
-
+const PrintingAnimation = () => {
     return (
-        <div className="relative flex flex-col items-center select-none w-full">
-            {/* ── Printer Body ── */}
-            <div className="relative z-30 w-64 lg:w-72">
-                {/* Top housing */}
-                <div className="relative bg-[#5B4A3E] rounded-t-2xl rounded-b-lg h-16 lg:h-18 shadow-[0_20px_50px_-10px_rgba(91,74,62,0.45)] border border-white/10 flex items-center justify-between px-5">
-                    <span className="text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.3em] text-[#E8DED4]/70">
-                        Polaris
-                    </span>
-                    <div className="flex items-center gap-2">
-                        <motion.div
-                            animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85] }}
-                            transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }}
-                            className="w-2 h-2 rounded-full bg-[#A8D5BA] shadow-[0_0_12px_#A8D5BA]"
-                        />
-                        <span className="text-[8px] lg:text-[9px] font-bold uppercase tracking-[0.15em] text-[#E8DED4]/60">
-                            Active
+        <div className="relative flex flex-col items-center select-none">
+            {/* Ambient glow behind the strip */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-80 bg-[#CBBFAF]/30 rounded-full blur-[60px] pointer-events-none" />
+
+            {/* Floating photo strip */}
+            <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }}
+                className="relative z-10"
+            >
+                {/* Paper strip container */}
+                <div className="relative w-36 lg:w-40 bg-white rounded-xl shadow-[0_25px_60px_-12px_rgba(91,74,62,0.25),0_8px_20px_-4px_rgba(91,74,62,0.1)] p-3 flex flex-col gap-2.5">
+
+                    {/* 4 photo slots with staggered shimmer developing effect */}
+                    {[0, 1, 2, 3].map((i) => (
+                        <div
+                            key={i}
+                            className="relative aspect-[4/3] rounded-lg overflow-hidden bg-gradient-to-br from-[#E8DED4] to-[#D8CFC3]"
+                        >
+                            {/* "Developing" photo — warm tinted placeholder */}
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: [0, 0.6, 0.3, 0.6] }}
+                                transition={{
+                                    repeat: Infinity,
+                                    duration: 4,
+                                    delay: i * 0.6,
+                                    ease: 'easeInOut',
+                                }}
+                                className="absolute inset-0 bg-gradient-to-br from-[#C4B5A3] via-[#B8A892] to-[#D4C7B8]"
+                            />
+
+                            {/* Shimmer scan line */}
+                            <motion.div
+                                animate={{ x: ['-120%', '220%'] }}
+                                transition={{
+                                    repeat: Infinity,
+                                    duration: 2.2,
+                                    delay: i * 0.4,
+                                    ease: 'easeInOut',
+                                }}
+                                className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                            />
+
+                            {/* Subtle inner border */}
+                            <div className="absolute inset-0 rounded-lg ring-1 ring-inset ring-black/[0.04]" />
+                        </div>
+                    ))}
+
+                    {/* Polaris branding at bottom */}
+                    <div className="flex items-center justify-center gap-1.5 pt-1 pb-0.5">
+                        <div className="w-5 h-[1px] bg-[#CBBFAF]" />
+                        <span className="text-[8px] lg:text-[9px] font-bold uppercase tracking-[0.35em] text-[#A09688]">
+                            Polaris
                         </span>
+                        <div className="w-5 h-[1px] bg-[#CBBFAF]" />
                     </div>
                 </div>
 
-                {/* Output slot */}
-                <div className="relative mx-auto w-[85%] h-2.5 bg-[#241C16] rounded-b-sm shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)] overflow-hidden">
+                {/* Glossy paper reflection overlay */}
+                <div className="absolute inset-0 z-20 pointer-events-none rounded-xl bg-gradient-to-br from-white/20 via-transparent to-transparent" />
+            </motion.div>
+
+            {/* Processing dots below the strip */}
+            <div className="flex items-center gap-1.5 mt-6">
+                {[0, 1, 2].map((i) => (
                     <motion.div
-                        animate={{ x: ['-100%', '250%'] }}
-                        transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-                        className="w-1/3 h-full bg-gradient-to-r from-transparent via-[#F6F2EB]/30 to-transparent"
-                    />
-                </div>
-            </div>
-
-            {/* ── Photo Strip emerging from printer ── */}
-            <div className="relative z-10 w-36 lg:w-40 h-[420px] lg:h-[460px] overflow-hidden flex justify-center">
-                {/* Top shadow under the slot */}
-                <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[#241C16]/25 to-transparent z-20 pointer-events-none" />
-
-                <motion.div
-                    animate={{
-                        y: ['-105%', '0%', '0%', '110%'],
-                        opacity: [0, 1, 1, 0],
-                        rotateZ: [0, -0.3, 0.2, 0],
-                    }}
-                    transition={{
-                        repeat: Infinity,
-                        duration: 7,
-                        times: [0, 0.45, 0.78, 1],
-                        ease: [0.25, 0.1, 0.25, 1],
-                    }}
-                    className="relative w-[75%] shadow-[0_18px_40px_rgba(91,74,62,0.3),0_4px_12px_rgba(91,74,62,0.15)] rounded-[3px]"
-                    style={{ transformOrigin: 'center top' }}
-                >
-                    {/* Fake glossy paper sheen */}
-                    <div className="absolute inset-0 z-20 pointer-events-none rounded-[3px] bg-gradient-to-br from-white/15 via-transparent to-white/5" />
-
-                    <img
-                        src={frameSrc}
-                        alt={frameId}
-                        onError={(e) => {
-                            if (!e.target.src.endsWith('/frames/color/Classic%20Black.png')) {
-                                e.target.src = '/frames/color/Classic Black.png';
-                            }
+                        key={i}
+                        animate={{
+                            opacity: [0.2, 1, 0.2],
+                            scale: [0.8, 1.1, 0.8],
                         }}
-                        className="w-full h-auto block rounded-[3px]"
-                        draggable="false"
+                        transition={{
+                            repeat: Infinity,
+                            duration: 1.4,
+                            delay: i * 0.25,
+                            ease: 'easeInOut',
+                        }}
+                        className="w-2 h-2 rounded-full bg-[#5B4A3E]"
                     />
-                </motion.div>
-
-                {/* Bottom fade where the strip exits */}
-                <div className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-[#F6F2EB] to-transparent z-20 pointer-events-none" />
+                ))}
             </div>
         </div>
     );
@@ -204,10 +216,7 @@ const Printing = () => {
             >
                 {/* LEFT COLUMN — Printer Animation */}
                 <div className="flex-shrink-0">
-                    <PrinterAnimation
-                        filterType={options?.filter || 'color'}
-                        frameId={options?.frame || 'Classic Black'}
-                    />
+                    <PrintingAnimation />
                 </div>
 
                 {/* RIGHT COLUMN — All text content */}
