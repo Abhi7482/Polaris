@@ -25,7 +25,7 @@ const CountdownTimer = () => {
     return (
         <div className="flex flex-col items-center gap-4">
             {/* Circular progress ring */}
-            <div className="relative w-44 h-44 lg:w-52 lg:h-52">
+            <div className="relative w-36 h-36 lg:w-44 lg:h-44">
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
                     {/* Background ring */}
                     <circle
@@ -52,7 +52,7 @@ const CountdownTimer = () => {
                         key={seconds}
                         initial={{ scale: 1.08, opacity: 0.7 }}
                         animate={{ scale: 1, opacity: 1 }}
-                        className="text-5xl lg:text-6xl font-bold text-[#5B4A3E] tabular-nums font-[Outfit]"
+                        className="text-4xl lg:text-5xl font-bold text-[#5B4A3E] tabular-nums font-[Outfit]"
                     >
                         {mins}:{secs.toString().padStart(2, '0')}
                     </motion.span>
@@ -66,92 +66,103 @@ const CountdownTimer = () => {
 };
 
 /* ───────────────────────────────────────────────────────────────
-   ELEGANT PHOTO-STRIP DEVELOPING ANIMATION
-   Clean floating strip with shimmer — no ugly printer box
+   REALISTIC PRINTER ANIMATION — feeds out from slot & drops down
+   Uses an invisible ghost image to size the feed window to the
+   exact strip height so there is zero awkward blank space.
    ─────────────────────────────────────────────────────────────── */
-const PrintingAnimation = () => {
+const PrintingAnimation = ({ filterType = 'color', frameId = 'Classic Black' }) => {
+    const frameSrc = `/frames/${filterType}/${frameId}.png`;
+
     return (
         <div className="relative flex flex-col items-center select-none">
-            {/* Ambient glow behind the strip */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-80 bg-[#CBBFAF]/30 rounded-full blur-[60px] pointer-events-none" />
+            {/* Soft ambient glow */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-80 bg-[#CBBFAF]/25 rounded-full blur-[70px] pointer-events-none" />
 
-            {/* Floating photo strip */}
-            <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }}
-                className="relative z-10"
-            >
-                {/* Paper strip container */}
-                <div className="relative w-36 lg:w-40 bg-white rounded-xl shadow-[0_25px_60px_-12px_rgba(91,74,62,0.25),0_8px_20px_-4px_rgba(91,74,62,0.1)] p-3 flex flex-col gap-2.5">
-
-                    {/* 4 photo slots with staggered shimmer developing effect */}
-                    {[0, 1, 2, 3].map((i) => (
-                        <div
-                            key={i}
-                            className="relative aspect-[4/3] rounded-lg overflow-hidden bg-gradient-to-br from-[#E8DED4] to-[#D8CFC3]"
-                        >
-                            {/* "Developing" photo — warm tinted placeholder */}
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: [0, 0.6, 0.3, 0.6] }}
-                                transition={{
-                                    repeat: Infinity,
-                                    duration: 4,
-                                    delay: i * 0.6,
-                                    ease: 'easeInOut',
-                                }}
-                                className="absolute inset-0 bg-gradient-to-br from-[#C4B5A3] via-[#B8A892] to-[#D4C7B8]"
-                            />
-
-                            {/* Shimmer scan line */}
-                            <motion.div
-                                animate={{ x: ['-120%', '220%'] }}
-                                transition={{
-                                    repeat: Infinity,
-                                    duration: 2.2,
-                                    delay: i * 0.4,
-                                    ease: 'easeInOut',
-                                }}
-                                className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                            />
-
-                            {/* Subtle inner border */}
-                            <div className="absolute inset-0 rounded-lg ring-1 ring-inset ring-black/[0.04]" />
-                        </div>
-                    ))}
-
-                    {/* Polaris branding at bottom */}
-                    <div className="flex items-center justify-center gap-1.5 pt-1 pb-0.5">
-                        <div className="w-5 h-[1px] bg-[#CBBFAF]" />
-                        <span className="text-[8px] lg:text-[9px] font-bold uppercase tracking-[0.35em] text-[#A09688]">
-                            Polaris
+            {/* ── Sleek Printer Body ── */}
+            <div className="relative z-30 w-64 lg:w-72">
+                <div className="bg-[#3D2F26] rounded-2xl px-6 py-4 flex items-center justify-between shadow-[0_16px_40px_-8px_rgba(61,47,38,0.5)] border border-white/[0.08]">
+                    <span className="text-xs lg:text-sm font-bold uppercase tracking-[0.28em] text-[#E8DED4]/75">
+                        Polaris
+                    </span>
+                    <div className="flex items-center gap-2">
+                        <motion.div
+                            animate={{ opacity: [0.35, 1, 0.35], scale: [0.9, 1.25, 0.9] }}
+                            transition={{ repeat: Infinity, duration: 1.2, ease: 'easeInOut' }}
+                            className="w-3 h-3 rounded-full bg-[#A8D5BA] shadow-[0_0_14px_#A8D5BA]"
+                        />
+                        <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#A8D5BA]">
+                            Printing
                         </span>
-                        <div className="w-5 h-[1px] bg-[#CBBFAF]" />
                     </div>
                 </div>
 
-                {/* Glossy paper reflection overlay */}
-                <div className="absolute inset-0 z-20 pointer-events-none rounded-xl bg-gradient-to-br from-white/20 via-transparent to-transparent" />
-            </motion.div>
-
-            {/* Processing dots below the strip */}
-            <div className="flex items-center gap-1.5 mt-6">
-                {[0, 1, 2].map((i) => (
+                {/* Paper exit slot */}
+                <div className="mx-auto w-[68%] h-[7px] bg-[#1A1210] rounded-b-sm shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)] overflow-hidden relative">
                     <motion.div
-                        key={i}
-                        animate={{
-                            opacity: [0.2, 1, 0.2],
-                            scale: [0.8, 1.1, 0.8],
-                        }}
-                        transition={{
-                            repeat: Infinity,
-                            duration: 1.4,
-                            delay: i * 0.25,
-                            ease: 'easeInOut',
-                        }}
-                        className="w-2 h-2 rounded-full bg-[#5B4A3E]"
+                        animate={{ x: ['-100%', '300%'] }}
+                        transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
+                        className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#F6C87A]/70 to-transparent"
                     />
-                ))}
+                </div>
+            </div>
+
+            {/* ── Strip Feed Window ──
+                Sized dynamically by the invisible ghost strip (+ small drop pad)
+                so there is never extra blank space below the frame. */}
+            <div className="relative z-20 overflow-hidden flex justify-center px-4 pb-6" style={{ width: 176 }}>
+                {/* Slot shadow under the printer */}
+                <div className="absolute top-0 left-0 right-0 h-5 bg-gradient-to-b from-black/25 to-transparent z-30 pointer-events-none" />
+
+                {/* Invisible ghost to lock container height to exact strip height */}
+                <img
+                    src={frameSrc}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-[128px] h-auto block opacity-0 pointer-events-none select-none"
+                    draggable="false"
+                />
+
+                {/* Animated strip sliding out of the slot and dropping into the tray */}
+                <motion.div
+                    animate={{
+                        y: ['-102%', '-68%', '-34%', '3%', '3%', '112%'],
+                        opacity: [1, 1, 1, 1, 1, 0],
+                        rotateZ: [0, -0.4, 0.3, 0, 0, 0.5],
+                    }}
+                    transition={{
+                        repeat: Infinity,
+                        duration: 5.8,
+                        times: [0, 0.18, 0.36, 0.54, 0.78, 1],
+                        ease: 'easeInOut',
+                    }}
+                    className="absolute top-0 rounded-[3px] overflow-hidden"
+                    style={{
+                        width: 128,
+                        boxShadow: '0 14px 32px rgba(61,47,38,0.28), 0 3px 8px rgba(61,47,38,0.14)',
+                    }}
+                >
+                    {/* Subtle warm photo-paper backing behind transparent photo slots */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#EDE6DC] via-[#E5DDD1] to-[#DDD3C5] z-0" />
+
+                    {/* Real frame image */}
+                    <img
+                        src={frameSrc}
+                        alt={frameId}
+                        onError={(e) => {
+                            if (!e.target.src.endsWith('/frames/color/Classic%20Black.png')) {
+                                e.target.src = '/frames/color/Classic Black.png';
+                            }
+                        }}
+                        className="relative z-10 w-full h-auto block"
+                        draggable="false"
+                    />
+
+                    {/* Glossy paper sheen */}
+                    <div className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-br from-white/20 via-transparent to-white/5" />
+                </motion.div>
+
+                {/* Subtle bottom fade where the strip drops toward the tray */}
+                <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[#F6F2EB] to-transparent z-30 pointer-events-none" />
             </div>
         </div>
     );
@@ -193,6 +204,11 @@ const Printing = () => {
     const navigate = useNavigate();
     const { resetSession, options } = useSession();
 
+    const handleGoHome = async () => {
+        await resetSession();
+        navigate('/');
+    };
+
     useEffect(() => {
         const timer = setTimeout(async () => {
             await resetSession();
@@ -216,7 +232,10 @@ const Printing = () => {
             >
                 {/* LEFT COLUMN — Printer Animation */}
                 <div className="flex-shrink-0">
-                    <PrintingAnimation />
+                    <PrintingAnimation
+                        filterType={options?.filter || 'color'}
+                        frameId={options?.frame || 'Classic Black'}
+                    />
                 </div>
 
                 {/* RIGHT COLUMN — All text content */}
@@ -232,9 +251,9 @@ const Printing = () => {
                     </div>
 
                     {/* BIG COUNTDOWN CARD */}
-                    <div className="w-full glass-optical chromatic-edge rounded-[2rem] px-8 py-8 shadow-[0_30px_60px_-15px_rgba(91,74,62,0.14)] flex flex-col items-center gap-5">
+                    <div className="w-full glass-optical chromatic-edge rounded-[2rem] px-8 py-6 shadow-[0_30px_60px_-15px_rgba(91,74,62,0.14)] flex flex-col items-center gap-4">
                         {/* Header banner */}
-                        <div className="bg-[#5B4A3E] text-[#F6F2EB] rounded-xl px-6 py-3 w-full text-center shadow-[0_10px_25px_-5px_rgba(91,74,62,0.35)]">
+                        <div className="bg-[#5B4A3E] text-[#F6F2EB] rounded-xl px-6 py-2.5 w-full text-center shadow-[0_10px_25px_-5px_rgba(91,74,62,0.35)]">
                             <div className="flex items-center justify-center gap-2.5">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                                     <circle cx="12" cy="12" r="9" />
@@ -251,6 +270,22 @@ const Printing = () => {
 
                         {/* Don't pull warning */}
                         <DontPullWarning />
+
+                        {/* Go to Home Screen button — right below Do NOT pull message */}
+                        <motion.button
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.97 }}
+                            onClick={handleGoHome}
+                            className="w-full flex items-center justify-center gap-2.5 bg-[#5B4A3E] hover:bg-[#4A3B31] text-[#F6F2EB] px-6 py-3.5 rounded-xl shadow-[0_10px_25px_-6px_rgba(91,74,62,0.35)] transition-colors cursor-pointer"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                <polyline points="9 22 9 12 15 12 15 22" />
+                            </svg>
+                            <span className="text-base font-semibold tracking-wide">
+                                Go to Home Screen
+                            </span>
+                        </motion.button>
                     </div>
 
                     {/* Collect from tray */}
